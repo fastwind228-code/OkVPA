@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>OkVPA · тёмный терминал</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0B0C0E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 24px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 160, 67, 0.4); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(46, 160, 67, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 160, 67, 0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes ledPulse {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        .glass-panel {
+            max-width: 560px;
+            width: 100%;
+            background: #121316;
+            border-radius: 48px;
+            padding: 32px 28px 42px 28px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            border: 1px solid #23262F;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            background: #1E1F26;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 28px;
+            font-size: 26px;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.03), 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .brand-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #F0F0F0 0%, #C0C4D0 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .brand-text small {
+            font-size: 12px;
+            font-weight: 400;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #5A5F73;
+        }
+
+        .badge {
+            background: #1E1F28;
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #AAAFC3;
+            letter-spacing: 0.3px;
+            border: 0.5px solid #2C2F38;
+            transition: all 0.2s;
+        }
+
+        .status-area {
+            background: #090A0E;
+            border-radius: 36px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            border: 1px solid #23252E;
+            transition: all 0.2s;
+            animation: slideDown 0.35s ease-out;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #868B9E;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .vpn-badge {
+            font-size: 12px;
+            background: #1A1C24;
+            padding: 4px 12px;
+            border-radius: 60px;
+            color: #B9BED4;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .main-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #3A3F4E;
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .led.active {
+            background: #2EA043;
+            box-shadow: 0 0 10px #2EA043;
+            animation: ledPulse 0.8s ease-in-out infinite alternate;
+        }
+
+        .status-text-main {
+            font-size: 26px;
+            font-weight: 600;
+            color: #EFF1F5;
+            letter-spacing: -0.3px;
+        }
+
+        .key-info {
+            background: #0E0F14;
+            border-radius: 24px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #8A8FA3;
+            word-break: break-all;
+            border: 0.5px solid #252830;
+            transition: all 0.2s;
+        }
+
+        .vpn-action {
+            display: flex;
+            justify-content: center;
+            margin: 16px 0 28px 0;
+            position: relative;
+        }
+
+        .vpn-toggle {
+            background: #1F212A;
+            border: none;
+            width: 160px;
+            height: 160px;
+            border-radius: 160px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vpn-toggle::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .vpn-toggle:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .vpn-toggle:hover {
+            transform: scale(1.02);
+            background: #2A2D38;
+        }
+
+        .vpn-toggle.connected {
+            background: linear-gradient(135deg, #1A3A2A 0%, #1A4A2A 100%);
+            box-shadow: 0 0 20px rgba(46, 160, 67, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .toggle-icon {
+            font-size: 48px;
+            transition: transform 0.2s;
+        }
+
+        .vpn-toggle:active .toggle-icon {
+            transform: scale(0.95);
+        }
+
+        .config-panel {
+            background: #0E0F14;
+            border-radius: 32px;
+            padding: 20px;
+            margin-top: 8px;
+            border: 1px solid #252830;
+            animation: slideUp 0.35s ease-out;
+        }
+
+        .config-title {
+            color: #EFF1F5;
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .key-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            border: 1px solid #2A2D38;
+            background: #090A0E;
+            color: #EFF1F5;
+            font-size: 13px;
+            font-family: monospace;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .key-input:focus {
+            outline: none;
+            border-color: #5A5F73;
+            box-shadow: 0 0 0 2px rgba(90, 95, 115, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid #3A3F4E;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #EFF1F5;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #FFFFFF;
+            border: none;
+            color: #0B0C0E;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #E8E8EC;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #3A3F4E;
+        }
+
+        .btn-secondary:hover {
+            background: #1A1C24;
+            border-color: #5A5F73;
+        }
+
+        .btn-danger {
+            border-color: #4A2A2A;
+            color: #D48A8A;
+        }
+
+        .btn-danger:hover {
+            background: #2A1A1A;
+            border-color: #8A4A4A;
+        }
+
+        .log-area {
+            margin-top: 24px;
+            background: #090A0E;
+            border-radius: 20px;
+            padding: 14px 16px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #6A6F83;
+            border: 0.5px solid #23252E;
+            max-height: 90px;
+            overflow-y: auto;
+        }
+
+        .log-line {
+            padding: 4px 0;
+            border-bottom: 0.5px solid #1A1C24;
+            animation: fadeIn 0.2s;
+        }
+
+        .log-line:last-child {
+            border-bottom: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121316;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3A3F4E;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-panel">
+        <div class="header">
+            <div class="brand">
+                <div class="brand-icon">🜁</div>
+                <div class="brand-text">OkVPA <small>secure core</small></div>
+            </div>
+            <div class="badge">NL · AMS</div>
+        </div>
+
+        <div class="status-area" id="statusArea">
+            <div class="status-header">
+                <span class="status-label">СОЕДИНЕНИЕ</span>
+                <span class="vpn-badge" id="keyShort">⚡ Нет ключа</span>
+            </div>
+            <div class="main-status">
+                <div class="led" id="ledIndicator"></div>
+                <div class="status-text-main" id="mainStatusText">Ожидание</div>
+            </div>
+            <div class="key-info" id="keyPreview">Ключ не задан → нажмите «Сменить ключ»</div>
+        </div>
+
+        <div class="vpn-action">
+            <button class="vpn-toggle" id="vpnToggleBtn">
+                <div class="toggle-icon" id="toggleIcon">🔒</div>
+                <span id="toggleLabel">ВКЛ</span>
+            </button>
+        </div>
+
+        <div class="config-panel" id="configPanel" style="display: none;">
+            <div class="config-title">
+                <span>✧ РЕДАКТОР КЛЮЧА</span>
+            </div>
+            <textarea rows="2" class="key-input" id="vpnKeyInput" placeholder="vless://... или vpn://..."></textarea>
+            <div class="button-group">
+                <button class="btn btn-primary" id="saveKeyBtn">Сохранить ключ</button>
+                <button class="btn btn-secondary" id="cancelKeyBtn">Отмена</button>
+            </div>
+        </div>
+
+        <div class="button-group" style="margin-top: 16px;">
+            <button class="btn btn-secondary" id="changeKeyBtn">Сменить ключ</button>
+            <button class="btn btn-danger" id="clearKeyBtn">Сбросить ключ</button>
+        </div>
+
+        <div class="log-area" id="logArea">
+            <div class="log-line">🟢 OkVPA готов. Введите ключ один раз.</div>
+        </div>
+    </div>
+
+    <script>
+        // OkVPA — минималистичный клиент с постоянным ключом
+        let isConnected = false;
+        let currentKey = null;
+
+        // DOM элементы
+        const vpnToggle = document.getElementById('vpnToggleBtn');
+        const toggleIconSpan = document.getElementById('toggleIcon');
+        const toggleLabel = document.getElementById('toggleLabel');
+        const ledIndicator = document.getElementById('ledIndicator');
+        const mainStatusText = document.getElementById('mainStatusText');
+        const keyPreview = document.getElementById('keyPreview');
+        const keyShortSpan = document.getElementById('keyShort');
+        const configPanel = document.getElementById('configPanel');
+        const vpnKeyInput = document.getElementById('vpnKeyInput');
+        const logArea = document.getElementById('logArea');
+
+        // Функция добавления лога
+        function addLog(message, isError = false) {
+            const logLine = document.createElement('div');
+            logLine.className = 'log-line';
+            logLine.style.color = isError ? '#D48A8A' : '#8A8FA3';
+            const timestamp = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+            logLine.innerHTML = `[${timestamp}] ${message}`;
+            logArea.appendChild(logLine);
+            logLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            // Ограничим количество логов
+            while (logArea.children.length > 12) {
+                logArea.removeChild(logArea.firstChild);
+            }
+        }
+
+        // Парсинг ключа (имитация, но структура правильная)
+        function parseVPNKey(key) {
+            if (!key || key.trim() === '') return null;
+            if (key.startsWith('vless://')) {
+                try {
+                    const url = new URL(key);
+                    return {
+                        type: 'vless',
+                        address: url.hostname,
+                        port: url.port || '443',
+                        valid: true
+                    };
+                } catch(e) {
+                    return null;
+                }
+            } else if (key.startsWith('vpn://') || key.includes('amnezia')) {
+                return { type: 'amnezia', valid: true };
+            } else if (key.length > 20) {
+                // fallback как возможный сырой ключ
+                return { type: 'custom', valid: true };
+            }
+            return null;
+        }
+
+        // Сохранить ключ в localStorage
+        function saveKeyToStorage(key) {
+            if (key && key.trim() !== '') {
+                localStorage.setItem('okvpa_key', key.trim());
+                currentKey = key.trim();
+                updateKeyDisplay();
+                addLog(`🔑 Ключ сохранён (${key.trim().substring(0, 25)}${key.trim().length > 25 ? '…' : ''})`);
+                return true;
+            }
+            return false;
+        }
+
+        // Загрузить ключ
+        function loadKeyFromStorage() {
+            const saved = localStorage.getItem('okvpa_key');
+            if (saved && saved.trim() !== '') {
+                currentKey = saved;
+                updateKeyDisplay();
+                addLog(`📁 Загружен сохранённый ключ`);
+                return true;
+            } else {
+                currentKey = null;
+                updateKeyDisplay();
+                return false;
+            }
+        }
+
+        // Обновить отображение ключа в интерфейсе
+        function updateKeyDisplay() {
+            if (currentKey) {
+                const short = currentKey.length > 32 ? currentKey.substring(0, 28) + '…' : currentKey;
+                keyPreview.innerHTML = `🔐 Активный ключ: ${short}`;
+                keyShortSpan.innerHTML = `🔑 Есть ключ`;
+                keyShortSpan.style.color = '#B9BED4';
+            } else {
+                keyPreview.innerHTML = `⚠️ Ключ не задан → нажмите «Сменить ключ»`;
+                keyShortSpan.innerHTML = `⚡ Нет ключа`;
+                keyShortSpan.style.color = '#D48A8A';
+            }
+        }
+
+        // Имитация подключения к VPN (здесь реальный вызов)
+        async function performVPNConnect(key) {
+            const parsed = parseVPNKey(key);
+            if (!parsed) {
+                throw new Error('Неверный формат ключа. Используйте vless:// или vpn://');
+            }
+            addLog(`🔄 Подключение к ${parsed.type} серверу...`);
+            // Имитация задержки подключения
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            addLog(`✅ Соединение установлено через ${parsed.type} (AMS)`);
+            return true;
+        }
+
+        async function performVPNDisconnect() {
+            addLog(`⏹️ Отключение от VPN...`);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            addLog(`🔓 Канал закрыт.`);
+            return true;
+        }
+
+        // Обновить UI в зависимости от статуса
+        function updateUIState() {
+            if (isConnected) {
+                vpnToggle.classList.add('connected');
+                toggleIconSpan.innerHTML = '🛡️';
+                toggleLabel.innerHTML = 'ВКЛ';
+                ledIndicator.classList.add('active');
+                mainStatusText.innerHTML = 'Защищено · OkVPA';
+                mainStatusText.style.color = '#B0F0B0';
+            } else {
+                vpnToggle.classList.remove('connected');
+                toggleIconSpan.innerHTML = '🔒';
+                toggleLabel.innerHTML = 'ВКЛ';
+                ledIndicator.classList.remove('active');
+                mainStatusText.innerHTML = currentKey ? 'Ожидание подключения' : 'Нет ключа';
+                mainStatusText.style.color = '#EFF1F5';
+            }
+        }
+
+        // Основная функция подключения/отключения
+        async function toggleVPN() {
+            if (!currentKey && !isConnected) {
+                addLog(`⚠️ Сначала задайте ключ (кнопка «Сменить ключ»)`, true);
+                configPanel.style.display = 'block';
+                return;
+            }
+
+            if (isConnected) {
+                // отключаемся
+                setBusyState(true);
+                try {
+                    await performVPNDisconnect();
+                    isConnected = false;
+                    updateUIState();
+                    addLog(`🔻 VPN отключён`);
+                } catch (err) {
+                    addLog(`❌ Ошибка отключения: ${err.message}`, true);
+                } finally {
+                    setBusyState(false);
+                }
+            } else {
+                // подключаемся
+                setBusyState(true);
+                try {
+                    await performVPNConnect(currentKey);
+                    isConnected = true;
+                    updateUIState();
+                    addLog(`✨ Трафик зашифрован. Добро пожаловать в свободную сеть.`);
+                } catch (err) {
+                    addLog(`❌ Ошибка подключения: ${err.message}`, true);
+                    isConnected = false;
+                    updateUIState();
+                } finally {
+                    setBusyState(false);
+                }
+            }
+        }
+
+        let isBusy = false;
+        function setBusyState(busy) {
+            isBusy = busy;
+            if (busy) {
+                vpnToggle.style.pointerEvents = 'none';
+                toggleLabel.innerHTML = '<span class="spinner"></span>';
+            } else {
+                vpnToggle.style.pointerEvents = 'auto';
+                toggleLabel.innerHTML = isConnected ? 'ВКЛ' : 'ВКЛ';
+            }
+        }
+
+        // Показать панель смены ключа
+        function showConfigPanel() {
+            if (currentKey) {
+                vpnKeyInput.value = currentKey;
+            } else {
+                vpnKeyInput.value = '';
+            }
+            configPanel.style.display = 'block';
+        }
+
+        function hideConfigPanel() {
+            configPanel.style.display = 'none';
+            vpnKeyInput.value = '';
+        }
+
+        // Сохранить ключ из инпута
+        function commitKey() {
+            const newKey = vpnKeyInput.value.trim();
+            if (newKey === '') {
+                addLog(`❌ Ключ не может быть пустым`, true);
+                return;
+            }
+            const parsed = parseVPNKey(newKey);
+            if (!parsed) {
+                addLog(`❌ Неверный формат ключа. Должен начинаться с vless:// или vpn://`, true);
+                return;
+            }
+            // Если уже подключены — отключаем перед сменой ключа
+            if (isConnected) {
+                addLog(`⚠️ Смена ключа при активном VPN. Отключаюсь...`);
+                performVPNDisconnect().then(() => {
+                    isConnected = false;
+                    saveKeyToStorage(newKey);
+                    updateUIState();
+                    hideConfigPanel();
+                    addLog(`🔁 Ключ обновлён. Нажмите ВКЛ для подключения.`);
+                }).catch(() => {});
+            } else {
+                saveKeyToStorage(newKey);
+                hideConfigPanel();
+                updateUIState();
+                addLog(`🔁 Ключ успешно изменён.`);
+            }
+        }
+
+        function clearKey() {
+            if (isConnected) {
+                addLog(`⚠️ Сначала отключите VPN, затем сбрасывайте ключ`, true);
+                return;
+            }
+            localStorage.removeItem('okvpa_key');
+            currentKey = null;
+            updateKeyDisplay();
+            updateUIState();
+            addLog(`🗑️ Ключ полностью сброшен.`);
+            hideConfigPanel();
+        }
+
+        // Инициализация и обработчики
+        loadKeyFromStorage();
+        updateUIState();
+
+        vpnToggle.addEventListener('click', () => {
+            if (isBusy) return;
+            toggleVPN();
+        });
+
+        document.getElementById('changeKeyBtn').addEventListener('click', () => {
+            if (isBusy) return;
+            showConfigPanel();
+        });
+
+        document.getElementById('saveKeyBtn').addEventListener('click', () => {
+            if (isBusy) return;
+            commitKey();
+        });
+
+        document.getElementById('cancelKeyBtn').addEventListener('click', () => {
+            hideConfigPanel();
+        });
+
+        document.getElementById('clearKeyBtn').addEventListener('click', () => {
+            if (isBusy) return;
+            clearKey();
+        });
+
+        // Дополнительно: если кликнуть по области ключа, тоже можно сменить
+        keyPreview.style.cursor = 'pointer';
+        keyPreview.addEventListener('click', () => {
+            if (isBusy) return;
+            showConfigPanel();
+        });
+    </script>
+</body>
+</html>
